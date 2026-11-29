@@ -27,3 +27,6 @@ venv/
 # 真实开发数据派生的参考曲线和运行结果仅保留本地。
 /reports/buy-hold-baseline-v1/runs/
 /reports/buy-hold-baseline-v2/runs/
+
+# Obsidian 本地配置
+.obsidian/
