@@ -1,5 +1,7 @@
 import pandas as pd
 import numpy as np
+from pandas._libs.tslibs import periods_per_day
+from pandas.core.arrays import period
 
 prices = pd.Series(
     [200, 210, 189, 198.45, 218.295],
@@ -77,3 +79,57 @@ print(w08_test_data.std(ddof=0))
 
 print(my_std(r))
 print(r.std())
+
+
+print("======================================")
+
+
+def t_stat(r):
+    ret = r.mean() / (r.std() / np.sqrt(r.count()))
+    return ret
+
+
+print(t_stat(five_day_return))
+print(t_stat(r))
+
+
+def sharpe_ann(r, periods_per_year=252):
+    sr_ann = (r.mean() / r.std()) * np.sqrt(periods_per_year)
+    return sr_ann
+
+
+print(sharpe_ann(five_day_return))
+
+years = five_day_return.count() / 252
+print(sharpe_ann(five_day_return) * np.sqrt(years))
+
+
+def my_corr(x, y):
+    dev_x = x - x.mean()
+    dev_y = y - y.mean()
+    sum_xy = (dev_x * dev_y).sum()
+    ss_x = (np.square(dev_x)).sum()
+    ss_y = (np.square(dev_y)).sum()
+    corr = sum_xy / np.sqrt(ss_x * ss_y)
+    return corr
+
+
+x = pd.Series([0.02, 0.00, 0.02, 0.00])
+y = pd.Series([0.02, 0.01, 0.01, 0.00])
+
+corr_ret0 = my_corr(x, y)
+corr_ret1 = x.corr(y)
+print(corr_ret0, corr_ret1)
+
+a = pd.Series([0.03, 0.01, 0.03, 0.01])
+b = pd.Series([0.00, 0.02, 0.01, 0.01])
+
+corr_ret2 = my_corr(a, b)
+corr_ret3 = a.corr(b)
+
+print(corr_ret2, corr_ret3)
+
+print(my_corr(a, b + 0.01))  # 因为dev_x和dev_y没有变
+print(
+    my_corr(a, b * 2)
+)  # 因为乘积分子多出来的倍数，分母也多出了同样的倍数（平方再开方）
