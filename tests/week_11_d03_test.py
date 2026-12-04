@@ -133,3 +133,32 @@ print(my_corr(a, b + 0.01))  # 因为dev_x和dev_y没有变
 print(
     my_corr(a, b * 2)
 )  # 因为乘积分子多出来的倍数，分母也多出了同样的倍数（平方再开方）
+
+
+def port_vol(w1, s1, s2, rho):
+    w2 = 1 - w1
+    ss = w1 * w1 * s1 * s1 + w2 * w2 * s2 * s2 + 2 * w1 * w2 * rho * s1 * s2
+    s_std = np.sqrt(ss)
+    return s_std
+
+
+print(port_vol(0.6, 0.15, 0.05, 1))  # 0.11
+print(port_vol(0.6, 0.15, 0.05, 0))  # 0.0922
+print(port_vol(0.6, 0.15, 0.05, -0.3))  # 0.0861
+
+
+def port_vol_org(w1, x, y):
+    w2 = 1 - w1
+    dev_x = x - x.mean()
+    dev_y = y - y.mean()
+    dev_x *= w1
+    dev_y *= w2
+    rp = dev_x + dev_y
+    return rp.std()
+
+
+print("port_vol xy ", port_vol(0.7, x.std(), y.std(), my_corr(x, y)))
+
+print("port_vol_org xy", port_vol_org(0.7, x, y))
+
+# port_vol 方法没有使用每天的组合收益，但是方法二的公式是由组合收益转换成方差和标准差来计算出来的
